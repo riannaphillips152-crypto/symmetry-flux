@@ -1,30 +1,54 @@
+/**
+ * XENOLUX GENERATIVE SYSTEM // Lanquidity Edition
+ * Features: Auto-Gain, High Sensitivity, Full Spectrum
+ */
+
 let mic, fft;
 let isStarted = false;
 let rot = 0;
+let smoothing = 0.8; // How "fluid" the movement is
+let maxVol = 0.01;   // For auto-calibration
 
 function setup() {
-  createCanvas(windowWidth, windowHeight);
-  // Full HSB Mode: 360 degrees of color
+  let cnv = createCanvas(windowWidth, windowHeight);
+  cnv.style('display', 'block');
+  
   colorMode(HSB, 360, 100, 100, 1);
   angleMode(DEGREES);
   
   mic = new p5.AudioIn();
-  fft = new p5.FFT(0.8, 512); 
+  fft = new p5.FFT(smoothing, 512);
 }
 
 function draw() {
-  background(0, 0, 5, 0.1); 
+  background(0, 0, 5, 0.12); // Deep space with trails
 
-  let mx = mouseX || width/2;
-  let my = mouseY || height/2;
+  // DIAGNOSTIC: Visual Heartbeat (Always visible if code is running)
+  noFill();
+  stroke(0, 0, 100, 0.2);
+  ellipse(mouseX, mouseY, 20);
+
+  if (!isStarted) {
+    drawMessage("XENOLUX // STANDBY\nTAP TO SYNC AUDIO");
+    return;
+  }
 
   let spectrum = fft.analyze();
-  let vol = mic.getLevel();
+  let currentVol = mic.getLevel();
 
-  translate(width/2, height/2);
+  // --- AUTO-CALIBRATION ---
+  // This helps when playing music on the same device at low volume
+  if (currentVol > maxVol) maxVol = currentVol;
+  let normalizedVol = map(currentVol, 0, maxVol, 0, 1);
+
+  // --- TOP LEFT AUDIO METER ---
+  // Proves the mic is actually hearing sound
+  drawMeter(currentVol);
+
+  translate(width / 2, height / 2);
   rotate(rot);
 
-  // Symmetry Loop (6-way kaleidoscope)
+  // --- THE GENERATIVE KALEIDOSCOPE ---
   for (let s = 0; s < 6; s++) {
     rotate(60); 
     push();
@@ -32,32 +56,48 @@ function draw() {
     for (let i = 0; i < spectrum.length; i += 15) {
       let amp = spectrum[i];
       
-      // FULL COLOR SWATCH MAPPING:
-      // Maps the frequency index (0-512) to the full color wheel (0-360)
-      let hue = map(i, 0, spectrum.length, 0, 360); 
-      
-      // If mic is off, use mouse distance for size
-      let d = dist(mx, my, width/2, height/2);
-      let size = isStarted ? map(amp, 0, 255, 10, height/1.5) : map(d, 0, width/2, 10, height/2);
-
-      // Visual Logic: Saturation pulses with volume
-      stroke(hue, map(vol, 0, 0.5, 60, 100), 100, 0.7);
-      strokeWeight(isStarted ? map(vol, 0, 0.5, 1, 30) : 2);
-      noFill();
-      
-      // The "Chromacoustic" Geometry
-      rectMode(CENTER);
-      rect(size, size, size / 4, size / 4);
-      ellipse(size, size, 10);
-      
-      // Connecting lines for a web-like festival feel
-      strokeWeight(0.5);
-      line(0, 0, size, size);
+      // If the amp is too low, we skip to keep the visual "clean"
+      if (amp > 5) {
+        let hue = map(i, 0, spectrum.length, 0, 360);
+        
+        // BOOST: We map the radius with a high sensitivity for Sun Ra's textures
+        let r = map(amp, 0, 180, 20, height / 1.2); 
+        
+        stroke(hue, 80, 100, 0.7);
+        // Line thickness scales with the normalized "Auto-Gain" volume
+        strokeWeight(normalizedVol * 25 + 1);
+        
+        line(0, 0, r, r);
+        
+        // Geometric "Dust" at the tips
+        if (amp > 150) {
+          fill(hue, 50, 100, 0.5);
+          rect(r, r, amp/10, amp/10);
+        }
+      }
     }
     pop();
   }
 
-  rot += 0.3; 
+  rot += 0.4; // The "Cosmic" rotation speed
+}
+
+function drawMessage(msg) {
+  fill(255);
+  noStroke();
+  textAlign(CENTER);
+  textSize(14);
+  text(msg, width/2, height/2);
+}
+
+function drawMeter(v) {
+  push();
+  stroke(0, 0, 100, 0.5);
+  noFill();
+  rect(20, 20, 100, 10);
+  fill(180, 100, 100);
+  rect(20, 20, map(v, 0, maxVol, 0, 100), 10);
+  pop();
 }
 
 function mousePressed() {
@@ -66,9 +106,10 @@ function mousePressed() {
     mic.start();
     fft.setInput(mic);
     isStarted = true;
-    // Update the UI text via JS
-    let status = document.getElementById('status-text');
-    if(status) status.innerText = "SYSTEM ACTIVE // SEEING SOUND";
+    
+    // Attempt to hide the HTML status text
+    let statusText = document.getElementById('status-text');
+    if (statusText) statusText.style.display = 'none';
   }
 }
 
