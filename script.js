@@ -1,7 +1,5 @@
-/**
- * XENOLUX GENERATIVE SYSTEM // Lanquidity Edition
- * Features: Auto-Gain, High Sensitivity, Full Spectrum
- */
+//XENOLUX GENERATIVE SYSTEM // Lanquidity Edition
+ // Features: Auto-Gain, High Sensitivity, Full Spectrum
 
 let mic, fft;
 let isStarted = false;
