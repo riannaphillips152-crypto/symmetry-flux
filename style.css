@@ -1,0 +1,80 @@
+/* Reset and Prevent Mobile Over-scroll */
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #050505; /* Matches the dark HSB background */
+    color: #ffffff;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+/* Position the UI over the p5.js Canvas */
+#ui-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* Allows you to tap "through" the UI to the canvas */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 40px;
+    box-sizing: border-box;
+    z-index: 10;
+}
+
+/* Header Styling */
+header h1 {
+    font-size: 1.2rem;
+    font-weight: 900;
+    letter-spacing: 0.5em;
+    margin: 0;
+    text-transform: uppercase;
+    border-left: 2px solid #00f2ff; /* Cyber blue accent */
+    padding-left: 15px;
+}
+
+header p {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    opacity: 0.6;
+    margin-top: 10px;
+}
+
+/* Button Styling */
+.controls {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.action-btn {
+    pointer-events: auto; /* Re-enables clicking for the button */
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px); /* Glass effect */
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 15px 40px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+}
+
+.action-btn:hover {
+    background: rgba(255, 255, 255, 1);
+    color: #000;
+}
+
+/* Visual Debugger for Mobile Taps */
+canvas {
+    display: block;
+    touch-action: none; /* Prevents zooming when drawing */
+}
